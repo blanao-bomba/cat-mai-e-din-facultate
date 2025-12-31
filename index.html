@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progres Facultate</title>
+  <style>
+    :root {
+      --bg: #050915;
+      --panel: #0b1022;
+      --border: rgba(255,255,255,0.06);
+      --text: #e7ecf3;
+      --muted: #8fa0c2;
+      --accent: #6ddcff;
+      --accent-2: #7f5af0;
+      --card: rgba(255,255,255,0.04);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 20% 30%, #0f1b3d, #050915 50%), #050915;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+    @keyframes rise {
+      0% { opacity: 0; transform: translateY(22px) scale(0.96); }
+      60% { opacity: 1; transform: translateY(-4px) scale(1.01); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes pulse {
+      0% { opacity: 0; transform: scaleX(0.9); }
+      100% { opacity: 1; transform: scaleX(1); }
+    }
+    @keyframes shine {
+      0% { transform: translateX(-60%); opacity: 0; }
+      10% { opacity: 0.4; }
+      60% { opacity: 0.6; }
+      100% { transform: translateX(140%); opacity: 0; }
+    }
+
+    .panel {
+      width: min(860px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+      animation: rise 420ms ease-out;
+    }
+    .header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+    @media (max-width: 640px) {
+      .header { grid-template-columns: 1fr; }
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    input[type="date"] {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      min-width: 210px;
+    }
+    input[type="date"]:focus { border-color: var(--accent); }
+
+    .progress-shell {
+      margin: 28px 0 16px;
+      background: linear-gradient(135deg, rgba(111,220,255,0.08), rgba(127,90,240,0.08));
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px;
+      position: relative;
+      overflow: hidden;
+      animation: pulse 320ms ease-out 120ms both;
+    }
+    .progress {
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+      position: relative;
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
+      background-size: 200% 100%;
+      transition: width 620ms cubic-bezier(0.23, 1, 0.32, 1);
+      animation: shimmer 2.4s linear infinite;
+      position: relative;
+      overflow: hidden;
+    }
+    .bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      transform: translateX(-60%);
+      animation: shine 2.4s ease-in-out infinite;
+    }
+    .bar-label {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 14px 0 8px;
+    }
+    .metric {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .metric-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+    }
+    .metric-value {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .hint {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .error {
+      color: #f87171;
+      margin-top: 10px;
+      font-size: 13px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <header class="header">
+      <div>
+        <h1>Progres Facultate</h1>
+      </div>
+      <div>
+        <label for="as-of">Data curentă</label>
+        <input type="date" id="as-of">
+      </div>
+    </header>
+
+    <div class="progress-shell" aria-label="Progres total facultate">
+      <div class="progress">
+        <div class="bar" id="bar"></div>
+      </div>
+      <div class="bar-label" id="bar-label">—</div>
+    </div>
+
+    <section class="metrics">
+      <div class="metric">
+        <div class="metric-title">% total facultate</div>
+        <div class="metric-value" id="degree-progress">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-title">% anul 4 (până la 19 iulie)</div>
+        <div class="metric-value" id="year-progress">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-title">Zile până la 14 iulie (start licență)</div>
+        <div class="metric-value" id="days-license-start">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-title">Zile până la 19 iulie (final licență)</div>
+        <div class="metric-value" id="days-license-end">—</div>
+      </div>
+    </section>
+
+    <div class="hint">Perioadă: 29 septembrie 2025 → 19 iulie 2026 · Licența începe pe 14 iulie.</div>
+    <div class="error" id="error"></div>
+  </main>
+
+  <script>
+    const START = new Date(Date.UTC(2025, 8, 29));       // 29 septembrie 2025
+    const LICENSE_START = new Date(Date.UTC(2026, 6, 14)); // 14 iulie 2026
+    const LICENSE_END = new Date(Date.UTC(2026, 6, 19));   // 19 iulie 2026
+    const dayMs = 24 * 60 * 60 * 1000;
+
+    const asOfInput = document.querySelector('#as-of');
+    const degreeProgressEl = document.querySelector('#degree-progress');
+    const yearProgressEl = document.querySelector('#year-progress');
+    const daysLicenseStartEl = document.querySelector('#days-license-start');
+    const daysLicenseEndEl = document.querySelector('#days-license-end');
+    const barEl = document.querySelector('#bar');
+    const barLabelEl = document.querySelector('#bar-label');
+    const errorEl = document.querySelector('#error');
+
+    const clamp = (val, min, max) => Math.min(Math.max(val, min), max);
+    let firstLoad = true;
+
+    function parseDate(value) {
+      const parts = value.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+      return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    }
+
+    function formatPercent(num) {
+      return `${num.toFixed(2)}%`;
+    }
+
+    function compute() {
+      const asOf = parseDate(asOfInput.value);
+      if (!asOf) {
+        showError('Te rog introdu o dată validă.');
+        return;
+      }
+      errorEl.style.display = 'none';
+
+      const totalDays = Math.round((LICENSE_END - START) / dayMs) + 1;
+      const rawElapsed = Math.round((asOf - START) / dayMs) + 1;
+      const elapsed = clamp(rawElapsed, 0, totalDays);
+      const yearProgress = elapsed / totalDays;
+      const degreeProgress = clamp(75 + 25 * yearProgress, 0, 100);
+
+      const daysToLicenseStart = Math.max(0, Math.ceil((LICENSE_START - asOf) / dayMs));
+      const daysToLicenseEnd = Math.max(0, Math.ceil((LICENSE_END - asOf) / dayMs));
+
+      degreeProgressEl.textContent = formatPercent(degreeProgress);
+      yearProgressEl.textContent = formatPercent(yearProgress * 100);
+      daysLicenseStartEl.textContent = `${daysToLicenseStart} zi${daysToLicenseStart === 1 ? '' : 'le'}`;
+      daysLicenseEndEl.textContent = `${daysToLicenseEnd} zi${daysToLicenseEnd === 1 ? '' : 'le'}`;
+
+      const applyWidth = () => {
+        barEl.style.width = `${degreeProgress}%`;
+        barLabelEl.textContent = formatPercent(degreeProgress);
+      };
+
+      if (firstLoad) {
+        firstLoad = false;
+        barEl.style.width = '0%';
+        barLabelEl.textContent = '—';
+        setTimeout(applyWidth, 320); // let the card pop, then fill the bar
+      } else {
+        applyWidth();
+      }
+    }
+
+    function showError(message) {
+      errorEl.textContent = message;
+      errorEl.style.display = 'block';
+      degreeProgressEl.textContent = '—';
+      yearProgressEl.textContent = '—';
+      daysLicenseStartEl.textContent = '—';
+      daysLicenseEndEl.textContent = '—';
+      barEl.style.width = '0%';
+      barLabelEl.textContent = '—';
+    }
+
+    function setToday() {
+      const today = new Date();
+      const iso = today.toISOString().slice(0, 10);
+      asOfInput.value = iso;
+    }
+
+    setToday();
+    asOfInput.addEventListener('input', compute);
+    compute();
+  </script>
+</body>
+</html>
