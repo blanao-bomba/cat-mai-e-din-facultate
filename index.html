@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Progres Facultate</title>
+  <title>Cat am facut din facultate?</title>
   <style>
     :root {
       --bg: #050915;
@@ -14,7 +14,7 @@
       --accent: #6ddcff;
       --accent-2: #7f5af0;
       --card: rgba(255,255,255,0.04);
-      --radius: 14px;
+      --radius: 14px; 
     }
     * { box-sizing: border-box; }
     body {
@@ -33,19 +33,9 @@
       60% { opacity: 1; transform: translateY(-4px) scale(1.01); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes shimmer {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
-    }
     @keyframes pulse {
       0% { opacity: 0; transform: scaleX(0.9); }
       100% { opacity: 1; transform: scaleX(1); }
-    }
-    @keyframes shine {
-      0% { transform: translateX(-60%); opacity: 0; }
-      10% { opacity: 0.4; }
-      60% { opacity: 0.6; }
-      100% { transform: translateX(140%); opacity: 0; }
     }
 
     .panel {
@@ -68,7 +58,7 @@
     }
     h1 {
       margin: 0 0 6px;
-      font-size: 28px;
+      font-size: clamp(24px, 5vw, 30px);
       letter-spacing: -0.02em;
     }
     .sub {
@@ -76,24 +66,25 @@
       color: var(--muted);
       font-size: 14px;
     }
-    label {
-      display: block;
-      font-weight: 600;
-      font-size: 13px;
-      margin-bottom: 8px;
-      color: var(--text);
-    }
-    input[type="date"] {
-      padding: 12px 14px;
-      border-radius: 12px;
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: rgba(255,255,255,0.05);
       color: var(--text);
-      font-size: 14px;
-      outline: none;
-      min-width: 210px;
+      font-size: 13px;
+      white-space: nowrap;
     }
-    input[type="date"]:focus { border-color: var(--accent); }
+    .date-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(109,220,255,0.18);
+    }
 
     .progress-shell {
       margin: 28px 0 16px;
@@ -116,28 +107,22 @@
     .bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
-      background-size: 200% 100%;
-      transition: width 620ms cubic-bezier(0.23, 1, 0.32, 1);
-      animation: shimmer 2.4s linear infinite;
-      position: relative;
-      overflow: hidden;
-    }
-    .bar::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
-      transform: translateX(-60%);
-      animation: shine 2.4s ease-in-out infinite;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 1500ms ease;
     }
     .bar-label {
       position: absolute;
-      right: 16px;
+      right: 12px;
       top: 50%;
       transform: translateY(-50%);
       font-weight: 700;
       letter-spacing: -0.01em;
+      font-size: 14px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.35);
+      color: #f8fbff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
     }
 
     .metrics {
@@ -164,6 +149,13 @@
       font-weight: 700;
       letter-spacing: -0.02em;
     }
+    /* smaller, faded last 4 decimals */
+    .decimals-small {
+      font-size: 0.78em;
+      opacity: 0.66;
+      font-weight: 600;
+      margin-left: 6px;
+    }
 
     .hint {
       margin-top: 12px;
@@ -185,9 +177,9 @@
       <div>
         <h1>Progres Facultate</h1>
       </div>
-      <div>
-        <label for="as-of">Data curentă</label>
-        <input type="date" id="as-of">
+      <div class="date-pill">
+        <span class="date-dot" aria-hidden="true"></span>
+        <span id="as-of-display">—</span>
       </div>
     </header>
 
@@ -200,19 +192,19 @@
 
     <section class="metrics">
       <div class="metric">
-        <div class="metric-title">% total facultate</div>
+        <div class="metric-title">total facultate %</div>
         <div class="metric-value" id="degree-progress">—</div>
       </div>
       <div class="metric">
-        <div class="metric-title">% anul 4 (până la 19 iulie)</div>
+        <div class="metric-title">anul 4 %</div>
         <div class="metric-value" id="year-progress">—</div>
       </div>
       <div class="metric">
-        <div class="metric-title">Zile până la 14 iulie (start licență)</div>
+        <div class="metric-title">Zile până la start evaluare licență</div>
         <div class="metric-value" id="days-license-start">—</div>
       </div>
       <div class="metric">
-        <div class="metric-title">Zile până la 19 iulie (final licență)</div>
+        <div class="metric-title">Zile până la final evaluare licență</div>
         <div class="metric-value" id="days-license-end">—</div>
       </div>
     </section>
@@ -220,14 +212,14 @@
     <div class="hint">Perioadă: 29 septembrie 2025 → 19 iulie 2026 · Licența începe pe 14 iulie.</div>
     <div class="error" id="error"></div>
   </main>
-
-  <script>
+    
+ <script>
     const START = new Date(Date.UTC(2025, 8, 29));       // 29 septembrie 2025
     const LICENSE_START = new Date(Date.UTC(2026, 6, 14)); // 14 iulie 2026
     const LICENSE_END = new Date(Date.UTC(2026, 6, 19));   // 19 iulie 2026
     const dayMs = 24 * 60 * 60 * 1000;
 
-    const asOfInput = document.querySelector('#as-of');
+    const asOfDisplay = document.querySelector('#as-of-display');
     const degreeProgressEl = document.querySelector('#degree-progress');
     const yearProgressEl = document.querySelector('#year-progress');
     const daysLicenseStartEl = document.querySelector('#days-license-start');
@@ -239,26 +231,32 @@
     const clamp = (val, min, max) => Math.min(Math.max(val, min), max);
     let firstLoad = true;
 
-    function parseDate(value) {
-      const parts = value.split('-').map(Number);
-      if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
-      return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    function truncTo(num, decimals) {
+      const p = Math.pow(10, decimals);
+      return Math.trunc(num * p) / p;
     }
 
-    function formatPercent(num) {
-      return `${num.toFixed(2)}%`;
+    function formatBarTrunc(num) {
+      return `${truncTo(num, 2).toFixed(2)}%`;
+    }
+
+    function formatSplitSmallTail(num, decimals = 6, leadDecimals = 2) {
+      const truncated = truncTo(num, decimals);
+      const full = truncated.toFixed(decimals);
+      const dotIndex = full.indexOf('.');
+      if (dotIndex === -1) return `${full}%`;
+      const leadEnd = dotIndex + 1 + leadDecimals;
+      const main = full.slice(0, Math.min(leadEnd, full.length));
+      const tail = full.slice(Math.min(leadEnd, full.length));
+      return `${main}<span class="decimals-small">${tail}%</span>`;
     }
 
     function compute() {
-      const asOf = parseDate(asOfInput.value);
-      if (!asOf) {
-        showError('Te rog introdu o dată validă.');
-        return;
-      }
+      const asOf = new Date();
       errorEl.style.display = 'none';
 
-      const totalDays = Math.round((LICENSE_END - START) / dayMs) + 1;
-      const rawElapsed = Math.round((asOf - START) / dayMs) + 1;
+      const totalDays = (LICENSE_END - START) / dayMs;
+      const rawElapsed = (asOf - START) / dayMs;
       const elapsed = clamp(rawElapsed, 0, totalDays);
       const yearProgress = elapsed / totalDays;
       const degreeProgress = clamp(75 + 25 * yearProgress, 0, 100);
@@ -266,21 +264,22 @@
       const daysToLicenseStart = Math.max(0, Math.ceil((LICENSE_START - asOf) / dayMs));
       const daysToLicenseEnd = Math.max(0, Math.ceil((LICENSE_END - asOf) / dayMs));
 
-      degreeProgressEl.textContent = formatPercent(degreeProgress);
-      yearProgressEl.textContent = formatPercent(yearProgress * 100);
+
+      degreeProgressEl.innerHTML = formatSplitSmallTail(degreeProgress, 6, 2);
+      yearProgressEl.innerHTML = formatSplitSmallTail(yearProgress * 100, 6, 2);
       daysLicenseStartEl.textContent = `${daysToLicenseStart} zi${daysToLicenseStart === 1 ? '' : 'le'}`;
       daysLicenseEndEl.textContent = `${daysToLicenseEnd} zi${daysToLicenseEnd === 1 ? '' : 'le'}`;
 
       const applyWidth = () => {
         barEl.style.width = `${degreeProgress}%`;
-        barLabelEl.textContent = formatPercent(degreeProgress);
+        barLabelEl.textContent = formatBarTrunc(degreeProgress);
       };
 
       if (firstLoad) {
         firstLoad = false;
         barEl.style.width = '0%';
         barLabelEl.textContent = '—';
-        setTimeout(applyWidth, 320); // let the card pop, then fill the bar
+        setTimeout(applyWidth, 350);
       } else {
         applyWidth();
       }
@@ -297,15 +296,16 @@
       barLabelEl.textContent = '—';
     }
 
-    function setToday() {
+    function setTodayLabel() {
       const today = new Date();
-      const iso = today.toISOString().slice(0, 10);
-      asOfInput.value = iso;
+      const formatter = new Intl.DateTimeFormat('ro-RO', { day: '2-digit', month: 'short', year: 'numeric' });
+      asOfDisplay.textContent = `Astăzi · ${formatter.format(today)}`;
     }
 
-    setToday();
-    asOfInput.addEventListener('input', compute);
+    setTodayLabel();
     compute();
+    // refresh every 100ms
+    setInterval(compute, 100);
   </script>
 </body>
 </html>
